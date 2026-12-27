@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BMonS | Battery Monitoring System</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:#f3f7fb;color:#17283d}header{background:linear-gradient(110deg,#0b1d33,#174568);color:#fff;padding:22px 5%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.logo{font-size:22px;font-weight:bold}.logo span{color:#12b8c9}.sub{font-size:12px;color:#c5d7e8;margin-top:5px}.tag{background:#164653;color:#9bf0d7;padding:9px 12px;border-radius:20px;font-size:12px}main{max-width:1200px;margin:24px auto;padding:0 18px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:25px;margin:0 0 7px}.muted{color:#64748b;font-size:13px}select,button{padding:10px;border:1px solid #dce5ef;border-radius:8px;background:#fff;font-weight:bold}button{background:#1769aa;color:#fff;cursor:pointer}.secondary{background:#fff;color:#1769aa}.tab.active{background:#1769aa;color:#fff;border-color:#1769aa}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:15px}.card{background:white;border:1px solid #dce5ef;border-radius:13px;padding:17px;box-shadow:0 3px 12px #163c5b08}.label{font-size:11px;color:#64748b;font-weight:bold;letter-spacing:.5px}.metric{font-size:29px;font-weight:bold;margin:10px 0}.unit{font-size:13px;color:#64748b}.green{font-size:12px;color:#16835d}.content{display:grid;grid-template-columns:1.5fr 1fr;gap:15px;margin-bottom:15px}.card h2{font-size:16px;margin:0 0 14px}.chart{height:220px}.chart svg{width:100%;height:100%}.alert{padding:12px;border-radius:9px;background:#f0faf5;border:1px solid #d1efe1;margin:9px 0;display:flex;justify-content:space-between;font-size:13px;gap:8px}.warn{background:#fff8e9;border-color:#f2dfb6}.pill{font-size:10px;background:#dcf7e9;color:#16835d;padding:5px 8px;border-radius:20px;font-weight:bold}.pill.warn{background:#ffedc9;color:#a86c11}.details{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail{background:#f7f9fc;padding:12px;border-radius:8px}.detail small{display:block;color:#64748b;font-size:11px;margin-bottom:7px}.detail strong{font-size:16px}.progress{height:8px;background:#e8eef5;border-radius:20px;margin-top:9px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#12b8c9,#a5d63f)}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid #dce5ef}th{color:#64748b}.foot{font-size:11px;line-height:1.5;color:#718096;padding:12px 0 25px}.foot b{color:#b34b26}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.metric{font-size:23px}}
+</style></head><body>
+<header><div><div class="logo">BMonS <span style="color:#fff">| Battery Monitoring System</span></div><div class="sub">Battery telemetry, operating status and history</div></div></header>
+<main><div class="head"><div><h1 id="dashTitle">Lead-Acid Battery Monitor</h1><div class="muted" id="dashSub">Flooded tubular lead-acid · nominal 2 V cells</div></div><div><button class="tab active" id="leadTab">Lead-Acid</button> <button class="tab secondary" id="liTab">Lithium-Ion</button> <label class="muted">BANK CONFIGURATION </label><select id="bank"><option>48</option><option>76</option><option>80</option><option selected>96</option></select> V <button id="toggle">Pause</button> <button class="secondary" id="export">Export sample CSV</button></div></div>
+<div class="grid">
+<div class="card"><div class="label">BANK VOLTAGE</div><div class="metric" id="v">96.4 <span class="unit">V</span></div><div class="green">● Simulated operating band</div></div>
+<div class="card"><div class="label">NET CURRENT</div><div class="metric" id="a">+128 <span class="unit">A</span></div><div class="green">● Bidirectional profile</div></div>
+<div class="card"><div class="label">PILOT CELL TEMPERATURE</div><div class="metric" id="t">34.8 <span class="unit">°C</span></div><div class="green" id="tstatus">● Below 50°C alert threshold</div></div>
+<div class="card"><div class="label">ESTIMATED STATE OF CHARGE</div><div class="metric" id="soc">78 <span class="unit">%</span></div><div class="progress"><span id="bar" style="width:78%"></span></div></div></div>
+<div class="content"><div class="card"><h2>Telemetry · rolling sample window</h2><div class="chart"><svg id="chart" viewBox="0 0 600 220" preserveAspectRatio="none"><g stroke="#e7edf4"><path d="M0 20H600 M0 65H600 M0 110H600 M0 155H600 M0 200H600"/></g><polyline id="line1" fill="none" stroke="#1769aa" stroke-width="3"/><polyline id="line2" fill="none" stroke="#12b8c9" stroke-width="3"/><polyline id="line3" fill="none" stroke="#a5d63f" stroke-width="3"/></svg></div><div class="muted" id="chartCaption">Lead-acid rolling telemetry: voltage, current and pilot-cell temperature. Each chemistry has its own rolling sample history; series are normalized for visual comparison.</div></div>
+<div class="card"><h2>Monitoring status & alerts</h2><div class="alert" id="electrolyteRow"><span>Electrolyte level · pilot cell</span><span class="pill">NORMAL</span></div><div class="alert" id="liVoltageRow" style="display:none"><span>Pack voltage monitor</span><span class="pill">ACTIVE</span></div><div class="alert" id="tempalert"><span id="tempThresholdText">Temperature · 50°C threshold</span><span class="pill">NORMAL</span></div><div class="alert"><span>Data logger</span><span class="pill">RECORDING</span></div><div class="alert"><span>Device connectivity</span><span class="pill warn">LOCAL DEMO</span></div><p class="muted">Alarm logic and probe values are simulated. Real thresholds and calibration require Exide approval and hardware validation.</p></div></div>
+<div class="content"><div class="card"><h2>Usage & cycle summary</h2><div class="details"><div class="detail"><small id="cycleTitle">Charge-discharge cycles logged</small><strong id="cycles">1,247</strong></div><div class="detail"><small>Discharge duration today</small><strong id="discharge">4 h 18 m</strong></div><div class="detail"><small>Charge duration today</small><strong id="charge">5 h 42 m</strong></div><div class="detail"><small>Rest / idle duration today</small><strong id="rest">14 h 00 m</strong></div><div class="detail"><small>Cycle history / storage reference</small><strong id="cycleCapacity">1,247 / 8,000</strong><div class="progress"><span id="cyclebar" style="width:15.6%"></span></div></div><div class="detail"><small>Historical date filter</small><input type="date" id="date"></div></div></div>
+<div class="card"><h2>Recent event log</h2><table><thead><tr><th>Time</th><th>Event</th><th>Status</th></tr></thead><tbody id="events"><tr><td>14:32:08</td><td>Telemetry sample</td><td><span class="pill">OK</span></td></tr><tr><td>14:28:41</td><td>Charge phase update</td><td><span class="pill">INFO</span></td></tr><tr><td>13:57:12</td><td>Electrolyte probe check</td><td><span class="pill">NORMAL</span></td></tr><tr><td>12:16:03</td><td>Cycle record stored</td><td><span class="pill">SAVED</span></td></tr></tbody></table><p class="muted">CSV export demonstrates sample data retrieval; Bluetooth / USB are not connected.</p></div></div>
+<div class="foot"><b>Prototype transparency:</b> Concept demonstration with illustrative values—not a production BMS, calibrated measurement system, validated SOC algorithm or connected device. Lead-acid metrics reflect discussed Exide requirements; lithium-ion metrics are an illustrative separate profile and require chemistry-, cell-format- and pack-specific engineering validation. Exact battery model, sensing accuracy, sampling cadence, SOC/cycle definitions, data retention, interfaces and acceptance criteria require engineering confirmation with Exide. Monitoring-only concept; active charger control, load disconnection, contactor actuation and cell balancing are not included.</div></main>
+<script>
+const $=id=>document.getElementById(id);
+let chemistry='lead',paused=false,tick=0;
+const history={lead:[],li:[]};
+const profiles={
+ lead:{title:'Lead-Acid Battery Monitor',subtitle:'Flooded tubular lead-acid · nominal 2 V cells',banks:[48,76,80,96],voltageLabel:'Bank voltage',currentLabel:'Net current',tempLabel:'Pilot-cell temperature',socLabel:'Estimated SOC',tempThreshold:50,electrolyte:true,cycleLabel:'Charge-discharge cycles logged',cycles:1247,cycleCapacity:8000,charge:'5 h 42 m',discharge:'4 h 18 m',rest:'14 h 00 m',initial:{v:96.4,a:128,t:34.8,soc:78}},
+ li:{title:'Lithium-Ion Battery Monitor',subtitle:'Illustrative lithium-ion pack · pack-level monitoring',banks:[24,48,72,96],voltageLabel:'Pack voltage',currentLabel:'Pack current',tempLabel:'Pack temperature',socLabel:'Battery SOC estimate',tempThreshold:45,electrolyte:false,cycleLabel:'Equivalent full cycles (demo)',cycles:682,cycleCapacity:3000,charge:'2 h 26 m',discharge:'3 h 51 m',rest:'17 h 43 m',initial:{v:51.2,a:42,t:29.1,soc:66}}
+};
+function setChem(c){
+ chemistry=c;const p=profiles[c];
+ $('leadTab').className='tab'+(c==='lead'?' active':' secondary');
+ $('liTab').className='tab'+(c==='li'?' active':' secondary');
+ $('dashTitle').textContent=p.title;$('dashSub').textContent=p.subtitle; $('chartCaption').textContent=(c==='lead'?'Lead-acid rolling telemetry: bank voltage, net current and pilot-cell temperature.':'Lithium-ion rolling telemetry: pack voltage, pack current and pack temperature.')+' Separate illustrative sample history; series normalized for visual comparison.';
+ $('bank').innerHTML=p.banks.map(x=>`<option value="${x}">${x}</option>`).join('');
+ $('bank').value=c==='lead'?'96':'48';
+ document.querySelectorAll('.label')[0].textContent=p.voltageLabel.toUpperCase();
+ document.querySelectorAll('.label')[1].textContent=p.currentLabel.toUpperCase();
+ document.querySelectorAll('.label')[2].textContent=p.tempLabel.toUpperCase();
+ document.querySelectorAll('.label')[3].textContent=p.socLabel.toUpperCase();
+ $('cycleTitle').textContent=p.cycleLabel;
+ $('cycles').textContent=p.cycles.toLocaleString();
+ $('cycleCapacity').textContent=`${p.cycles.toLocaleString()} / ${p.cycleCapacity.toLocaleString()}`;
+ $('cyclebar').style.width=(100*p.cycles/p.cycleCapacity)+'%';
+ $('discharge').textContent=p.discharge;$('charge').textContent=p.charge;$('rest').textContent=p.rest;
+ $('electrolyteRow').style.display=p.electrolyte?'flex':'none';
+ $('liVoltageRow').style.display=p.electrolyte?'none':'flex';
+ $('tempThresholdText').textContent=p.electrolyte?'Temperature · 50°C threshold':'Pack temperature · illustrative 45°C alert threshold';
+ if(!history[c].length){for(let i=0;i<40;i++)history[c].push(sample(p,i));}
+ render();
+}
+function sample(p,i){let base=p.initial;return {v:base.v+Math.sin(i/5)*(chemistry==='lead'?.45:.25),a:base.a+Math.sin(i/4)*(chemistry==='lead'?60:22),t:base.t+Math.cos(i/7)*(chemistry==='lead'?2.5:1.8),soc:base.soc+Math.sin(i/8)*5};}
+function render(){
+ const p=profiles[chemistry],h=history[chemistry];tick++;
+ let last=h[h.length-1],v=last.v+Math.sin(tick/4)*(chemistry==='lead'?.12:.08),a=last.a+Math.sin(tick/6)*(chemistry==='lead'?18:8),t=last.t+Math.sin(tick/9)*(chemistry==='lead'?.4:.25),soc=Math.max(10,Math.min(99,last.soc+Math.sin(tick/12)*.5));
+ let row={v,a,t,soc};h.push(row);if(h.length>40)h.shift();
+ $('v').innerHTML=v.toFixed(1)+' <span class="unit">V</span>';
+ $('a').innerHTML=(a>=0?'+':'')+a.toFixed(0)+' <span class="unit">A · '+(a>=0?'charging':'discharging')+'</span>';
+ $('t').innerHTML=t.toFixed(1)+' <span class="unit">°C</span>';
+ $('soc').innerHTML=soc.toFixed(0)+' <span class="unit">%</span>';$('bar').style.width=soc+'%';
+ const hot=t>=p.tempThreshold;
+ $('tstatus').textContent=hot?'● Temperature alert threshold reached':'● Below configured demo threshold';$('tstatus').style.color=hot?'#c23b48':'#16835d';
+ $('tempalert').className='alert'+(hot?' warn':'');
+ $('tempalert').innerHTML=`<span>${p.tempThreshold===50?'Temperature · 50°C threshold':'Pack temperature · illustrative 45°C alert threshold'}</span><span class="pill${hot?' warn':''}">${hot?'ALERT':'NORMAL'}</span>`;
+ $('liVoltageRow').innerHTML=`<span>Pack voltage monitor</span><span class="pill">ACTIVE</span>`;
+ draw(h,p);updateEvents(p);
+}
+function draw(h,p){
+ const keys=['v','a','t'],colors=['#1769aa','#12b8c9','#a5d63f'];
+ const ranges=chemistry==='lead'?[[p.initial.v-2,p.initial.v+2],[-250,250],[25,55]]:[[p.initial.v-1,p.initial.v+1],[-100,100],[15,50]];
+ keys.forEach((k,j)=>{let pts=h.map((x,i)=>`${i*600/(h.length-1)},${200-(x[k]-ranges[j][0])*180/(ranges[j][1]-ranges[j][0])}`).join(' ');$('line'+(j+1)).setAttribute('points',pts);$('line'+(j+1)).setAttribute('stroke',colors[j]);});
+}
+function updateEvents(p){
+ const e=chemistry==='lead'?
+ [['14:32:08','Telemetry sample received','OK'],['14:28:41','Charge phase updated','INFO'],['13:57:12','Electrolyte probe check','NORMAL'],['12:16:03','Cycle record stored','SAVED']]:
+ [['14:32:08','Pack telemetry received','OK'],['14:28:41','SOC estimate updated','INFO'],['13:57:12','Pack temperature check','NORMAL'],['12:16:03','Cycle history updated','SAVED']];
+ $('events').innerHTML=e.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill">${r[2]}</span></td></tr>`).join('');
+}
+$('toggle').onclick=()=>{paused=!paused;$('toggle').textContent=paused?'Resume':'Pause'};
+$('leadTab').onclick=()=>setChem('lead');$('liTab').onclick=()=>setChem('li');$('bank').onchange=()=>{let p=profiles[chemistry];p.initial.v=chemistry==='lead'?+$('bank').value:(+$('bank').value*1.0667);history[chemistry]=[];for(let i=0;i<40;i++)history[chemistry].push(sample(p,i));render()};
+$('date').value=new Date().toISOString().slice(0,10);
+$('export').onclick=()=>{let h=history[chemistry],csv='sample,voltage_v,current_a,temp_c,soc_percent\n'+h.map((p,i)=>`${i},${p.v.toFixed(2)},${p.a.toFixed(1)},${p.t.toFixed(1)},${p.soc.toFixed(1)}`).join('\n'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=`BMonS_${chemistry}_sample_telemetry.csv`;a.click();URL.revokeObjectURL(u)};
+setChem('lead');setInterval(()=>{if(!paused)render()},1200);
+</script></body></html>
